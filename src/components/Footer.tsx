@@ -44,7 +44,7 @@ export default function Footer() {
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           {/* Brand Column */}
           <div className="lg:col-span-4">
-            <Link href="/" aria-label="VIRUPPAM home">
+            <Link href="/" aria-label="MEIMAI OILS home">
               <BrandLogo inverted size="lg" />
             </Link>
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-cream/75">

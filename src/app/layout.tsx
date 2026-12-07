@@ -34,11 +34,15 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: {
-    default: "VIRUPPAM — Traditional Cold Pressed Oils from Theni",
-    template: "%s · VIRUPPAM",
+    default: "MEIMAI OILS — Traditional Cold & Wood Pressed Oils from Theni",
+    template: "%s · MEIMAI OILS",
   },
   description: SITE.description,
   keywords: [
+    "Meimai Oils",
+    "Kavigai wood pressed oil",
+    "Viruppam chekku oil",
+    "Natrinai oil",
     "cold pressed oil",
     "wood pressed oil",
     "mara chekku oil",
@@ -49,10 +53,9 @@ export const metadata: Metadata = {
     "coconut oil",
     "Theni",
     "Vaigai Dam",
-    "VIRUPPAM",
   ],
   openGraph: {
-    title: "VIRUPPAM — Traditional Cold Pressed Oils from Theni",
+    title: "MEIMAI OILS — Traditional Cold & Wood Pressed Oils from Theni",
     description: SITE.description,
     type: "website",
     locale: "en_IN",
