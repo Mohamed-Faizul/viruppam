@@ -12,15 +12,15 @@ import {
   Sparkles,
 } from "lucide-react";
 import {
-  getProductByCategoryAndMethod,
+  getPrimaryProductByCategory,
   getSavingsPercent,
   type OilCategory,
-  type PressingMethod,
 } from "@/data/products";
 import { buildWhatsAppUrl, formatInr } from "@/data/site";
 import { useDropAnchor } from "@/components/animation/DropAnchorContext";
 import OilBottle3D from "@/components/animation/OilBottle3D";
 import { ScrollReveal, SplitWords } from "@/components/animation/ScrollReveal";
+import { usePublicCatalog } from "@/lib/catalog-client";
 
 const TABS: { id: OilCategory; label: string; tamil: string }[] = [
   { id: "coconut", label: "Coconut", tamil: "தேங்காய்" },
@@ -31,11 +31,14 @@ const TABS: { id: OilCategory; label: string; tamil: string }[] = [
 export default function SpotlightSection() {
   const { spotlightCategory, setSpotlightCategory, bottleFilled } =
     useDropAnchor();
-  const [method, setMethod] = useState<PressingMethod>("COLD_PRESSED");
   const [sizeIdx, setSizeIdx] = useState(0);
   const [qty, setQty] = useState(1);
+  const [viewMode, setViewMode] = useState<"bottle" | "photo">("photo");
 
-  const product = getProductByCategoryAndMethod(spotlightCategory, method);
+  const baseProduct = getPrimaryProductByCategory(spotlightCategory);
+  const liveItems = usePublicCatalog();
+  const liveVariants = liveItems.filter((item) => item.productSlug === baseProduct.slug);
+  const product = liveVariants.length ? { ...baseProduct, name: liveVariants[0].productName, tamilName: liveVariants[0].tamilName || baseProduct.tamilName, image: liveVariants[0].image || baseProduct.image, variants: liveVariants.map((item) => ({ label: item.variantLabel, price: item.price, mrp: item.mrp, inStock: item.inStock, image: item.image })) } : baseProduct;
   const safeSizeIdx = Math.min(sizeIdx, product.variants.length - 1);
   const variant = product.variants[safeSizeIdx];
   const savings = getSavingsPercent(variant.price, variant.mrp);
@@ -108,26 +111,34 @@ export default function SpotlightSection() {
 
         {/* Main Two-Column Showcase */}
         <div className="mt-12 grid items-center gap-10 rounded-[2.25rem] border border-charcoal/10 bg-gradient-to-br from-cream-100 via-white to-cream-200/50 p-6 shadow-[0_32px_80px_-40px_rgba(35,75,53,0.2)] sm:p-10 lg:grid-cols-12 lg:gap-12 lg:p-14">
-          {/* LEFT: Interactive Drag-to-Rotate 3D Bottle (Catching the scrolling golden drop!) */}
-          <div className="relative flex flex-col items-center justify-center rounded-[1.75rem] bg-gradient-to-b from-cream-200/60 to-cream-100 py-10 lg:col-span-5">
-            {/* Live drop-fill status tag */}
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-forest/12 bg-white/85 px-3 py-1 text-[11px] font-medium text-forest backdrop-blur-xs">
-              <span
-                className={`h-2 w-2 rounded-full transition-colors ${
-                  bottleFilled ? "bg-mustard" : "bg-olive animate-pulse"
-                }`}
-              />
-              {bottleFilled
-                ? "Sealed with freshly pressed drop"
-                : "Cork lifted — scroll to fill bottle"}
+          {/* LEFT: Switch between supplied pack photo and the interactive bottle */}
+          <div className="relative flex min-h-[440px] flex-col items-center justify-center rounded-[1.75rem] bg-gradient-to-b from-cream-200/60 to-cream-100 p-5 lg:col-span-5">
+            <div className="mb-4 inline-flex rounded-full border border-charcoal/10 bg-white/90 p-1 text-xs font-semibold">
+              <button type="button" onClick={() => setViewMode("bottle")} className={`rounded-full px-3.5 py-1.5 transition ${viewMode === "bottle" ? "bg-forest text-cream" : "text-charcoal-600 hover:text-forest"}`}>Interactive 3D</button>
+              <button type="button" onClick={() => setViewMode("photo")} className={`rounded-full px-3.5 py-1.5 transition ${viewMode === "photo" ? "bg-forest text-cream" : "text-charcoal-600 hover:text-forest"}`}>Studio Photo</button>
             </div>
-
-            <OilBottle3D
-              product={product}
-              sizeLabel={variant.label}
-              filled={bottleFilled}
-              showDropAnchor
-            />
+            <AnimatePresence mode="wait">
+              {viewMode === "photo" ? (
+                <motion.img
+                  key={variant.image ?? product.image}
+                  src={variant.image ?? product.image}
+                  alt={`${product.name} ${variant.label} pack`}
+                  initial={{ opacity: 0, scale: 0.98 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.98 }}
+                  transition={{ duration: 0.22 }}
+                  className="h-[360px] w-full rounded-3xl bg-white object-contain p-2 sm:h-[420px]"
+                />
+              ) : (
+                <motion.div key="interactive-bottle" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                  <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-forest/12 bg-white/85 px-3 py-1 text-[11px] font-medium text-forest backdrop-blur-xs">
+                    <span className={`h-2 w-2 rounded-full ${bottleFilled ? "bg-mustard" : "bg-olive animate-pulse"}`} />
+                    {bottleFilled ? "Sealed with freshly pressed drop" : "Cork lifted — scroll to fill bottle"}
+                  </div>
+                  <OilBottle3D product={product} sizeLabel={variant.label} filled={bottleFilled} showDropAnchor />
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           {/* RIGHT: Exact Product Details & Interactive Configurator */}
@@ -176,59 +187,27 @@ export default function SpotlightSection() {
               </motion.div>
             </AnimatePresence>
 
-            {/* Pressing Method + Pack Sizes */}
-            <div className="mt-7 grid gap-5 border-t border-charcoal/10 pt-6 sm:grid-cols-2">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-charcoal-400">
-                  Pressing method
-                </p>
-                <div className="mt-2.5 flex gap-2">
-                  {(
-                    [
-                      { id: "COLD_PRESSED", label: "Cold Pressed" },
-                      { id: "WOOD_PRESSED", label: "Wood Pressed" },
-                    ] as const
-                  ).map((m) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => {
-                        setMethod(m.id);
-                        setSizeIdx(0);
-                      }}
-                      className={`rounded-full px-3.5 py-2 text-xs font-semibold transition ${
-                        method === m.id
-                          ? "bg-forest text-cream shadow-xs"
-                          : "border border-charcoal/15 bg-cream-100 text-charcoal-600 hover:border-forest"
-                      }`}
-                    >
-                      {m.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-charcoal-400">
-                  Pack sizes
-                </p>
-                <div className="mt-2.5 flex flex-wrap gap-2">
-                  {product.variants.map((v, i) => (
-                    <button
-                      key={v.label}
-                      type="button"
-                      onClick={() => setSizeIdx(i)}
-                      className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition ${
-                        safeSizeIdx === i
-                          ? "border border-mustard bg-mustard-100 text-forest shadow-xs"
-                          : "border border-charcoal/15 bg-cream-100 text-charcoal-600 hover:border-forest/40"
-                      }`}
-                    >
-                      <span>{v.label}</span>
-                      <span className="opacity-70">{formatInr(v.price)}</span>
-                    </button>
-                  ))}
-                </div>
+            {/* Pack Sizes */}
+            <div className="mt-7 border-t border-charcoal/10 pt-6">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-charcoal-400">
+                Pack sizes
+              </p>
+              <div className="mt-2.5 flex flex-wrap gap-2">
+                {product.variants.map((v, i) => (
+                  <button
+                    key={v.label}
+                    type="button"
+                    onClick={() => setSizeIdx(i)}
+                    className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition ${
+                      safeSizeIdx === i
+                        ? "border border-mustard bg-mustard-100 text-forest shadow-xs"
+                        : "border border-charcoal/15 bg-cream-100 text-charcoal-600 hover:border-forest/40"
+                    }`}
+                  >
+                    <span>{v.label}</span>
+                    <span className="opacity-70">{formatInr(v.price)}</span>
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -251,6 +230,7 @@ export default function SpotlightSection() {
                 <p className="mt-0.5 text-xs text-charcoal-400">
                   Inclusive of all taxes · {product.shelfLife}
                 </p>
+                <p className={`mt-1 text-xs font-semibold ${variant.inStock ? "text-emerald-700" : "text-rose-700"}`}>{variant.inStock ? "In stock" : "Out of stock"}</p>
               </div>
 
               {/* Qty stepper */}

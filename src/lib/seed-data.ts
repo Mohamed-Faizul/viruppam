@@ -83,7 +83,9 @@ export function buildSeedData(): LocalDbShape {
 
   const stockItems: StockItem[] = [];
   let idx = 1;
-  for (const product of PRODUCTS) {
+  // Only the three current Viruppam oil products are seeded; legacy duplicate wood-pressed rows are not re-created.
+  const primaryProducts = PRODUCTS.filter((product) => !product.slug.startsWith("wood-pressed-"));
+  for (const product of primaryProducts) {
     for (const v of product.variants) {
       const sku = makeSku(product.method, product.category, v.label);
       const preset = INITIAL_QUANTITIES[sku] ?? {
@@ -108,11 +110,25 @@ export function buildSeedData(): LocalDbShape {
         batchCode: preset.batch,
         packedDate: "2026-12-03",
         isActive: v.inStock,
-        image: product.image,
+        image: v.image ?? product.image,
         updatedAt: nowIso,
       });
     }
   }
+
+  const brandSkus: Array<Omit<StockItem, "id" | "updatedAt">> = [
+    { sku: "KAV-WP-GN-500", productSlug: "kavigai-wood-pressed-groundnut-oil", productName: "Kavigai Wood Pressed Groundnut Oil", tamilName: "மரச்செக்கு கடலை எண்ணெய்", category: "groundnut", method: "WOOD_PRESSED", variantLabel: "500 ml", litresPerUnit: 0.5, price: 191, mrp: 191, stockQty: 0, lowStockThreshold: 5, batchCode: "", packedDate: "", isActive: true, image: "/images/kavigai-groundnut-500ml-front.webp" },
+    { sku: "KAV-WP-GN-1L", productSlug: "kavigai-wood-pressed-groundnut-oil", productName: "Kavigai Wood Pressed Groundnut Oil", tamilName: "மரச்செக்கு கடலை எண்ணெய்", category: "groundnut", method: "WOOD_PRESSED", variantLabel: "1 L", litresPerUnit: 1, price: 369, mrp: 369, stockQty: 0, lowStockThreshold: 5, batchCode: "", packedDate: "", isActive: true, image: "/images/kavigai-groundnut-1l-front.webp" },
+    { sku: "KAV-WP-GN-5L", productSlug: "kavigai-wood-pressed-groundnut-oil", productName: "Kavigai Wood Pressed Groundnut Oil", tamilName: "மரச்செக்கு கடலை எண்ணெய்", category: "groundnut", method: "WOOD_PRESSED", variantLabel: "5 L", litresPerUnit: 5, price: 1770, mrp: 1770, stockQty: 0, lowStockThreshold: 5, batchCode: "", packedDate: "", isActive: true, image: "/images/kavigai-groundnut-5l-front.webp" },
+    { sku: "KAV-WP-GN-15KG", productSlug: "kavigai-wood-pressed-groundnut-oil", productName: "Kavigai Wood Pressed Groundnut Oil", tamilName: "மரச்செக்கு கடலை எண்ணெய்", category: "groundnut", method: "WOOD_PRESSED", variantLabel: "15 kg", litresPerUnit: 16.45, price: 11117, mrp: 11117, stockQty: 0, lowStockThreshold: 2, batchCode: "", packedDate: "", isActive: true, image: "/images/kavigai-groundnut-15kg-label.webp" },
+    { sku: "NTR-WP-GN-500", productSlug: "natrinai-groundnut-oil", productName: "Natrinai Groundnut Oil", tamilName: "செக்கு கடலை எண்ணெய்", category: "groundnut", method: "WOOD_PRESSED", variantLabel: "500 ml", litresPerUnit: 0.5, price: 147, mrp: 147, stockQty: 0, lowStockThreshold: 5, batchCode: "", packedDate: "", isActive: true, image: "/images/natrinai-groundnut-500ml-front.webp" },
+    { sku: "NTR-WP-GN-1L", productSlug: "natrinai-groundnut-oil", productName: "Natrinai Groundnut Oil", tamilName: "செக்கு கடலை எண்ணெய்", category: "groundnut", method: "WOOD_PRESSED", variantLabel: "1 L", litresPerUnit: 1, price: 287, mrp: 287, stockQty: 0, lowStockThreshold: 5, batchCode: "", packedDate: "", isActive: true, image: "/images/brand-natrinai.webp" },
+    { sku: "NTR-WP-SS-500", productSlug: "natrinai-sesame-oil", productName: "Natrinai Sesame Oil", tamilName: "செக்கு நல்லெண்ணெய்", category: "sesame", method: "WOOD_PRESSED", variantLabel: "500 ml", litresPerUnit: 0.5, price: 210, mrp: 210, stockQty: 0, lowStockThreshold: 5, batchCode: "", packedDate: "", isActive: true, image: "/images/natrinai-sesame-500ml-front.webp" },
+    { sku: "NTR-WP-SS-1L", productSlug: "natrinai-sesame-oil", productName: "Natrinai Sesame Oil", tamilName: "செக்கு நல்லெண்ணெய்", category: "sesame", method: "WOOD_PRESSED", variantLabel: "1 L", litresPerUnit: 1, price: 412, mrp: 412, stockQty: 0, lowStockThreshold: 5, batchCode: "", packedDate: "", isActive: true, image: "/images/natrinai-sesame-1l-front.webp" },
+    { sku: "NTR-WP-CC-500", productSlug: "natrinai-coconut-oil", productName: "Natrinai Coconut Oil", tamilName: "செக்கு தேங்காய் எண்ணெய்", category: "coconut", method: "WOOD_PRESSED", variantLabel: "500 ml", litresPerUnit: 0.5, price: 210, mrp: 210, stockQty: 0, lowStockThreshold: 5, batchCode: "", packedDate: "", isActive: true, image: "/images/natrinai-coconut-500ml-front.webp" },
+    { sku: "NTR-WP-CC-1L", productSlug: "natrinai-coconut-oil", productName: "Natrinai Coconut Oil", tamilName: "செக்கு தேங்காய் எண்ணெய்", category: "coconut", method: "WOOD_PRESSED", variantLabel: "1 L", litresPerUnit: 1, price: 412, mrp: 412, stockQty: 0, lowStockThreshold: 5, batchCode: "", packedDate: "", isActive: true, image: "/images/natrinai-coconut-1l-front.webp" },
+  ];
+  for (const item of brandSkus) stockItems.push({ ...item, id: `stk-${String(idx++).padStart(3, "0")}`, updatedAt: nowIso });
 
   return {
     adminUsers: [

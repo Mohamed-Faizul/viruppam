@@ -10,6 +10,7 @@ import {
   type PressingMethod,
 } from "@/data/products";
 import { formatInr } from "@/data/site";
+import { usePublicCatalog } from "@/lib/catalog-client";
 
 interface ProductsCatalogProps {
   initialCategory?: string;
@@ -24,8 +25,7 @@ const CAT_OPTIONS: { id: "all" | OilCategory; label: string }[] = [
 ];
 
 const METHOD_OPTIONS: { id: "all" | PressingMethod; label: string }[] = [
-  { id: "all", label: "Any method" },
-  { id: "COLD_PRESSED", label: "Cold Pressed" },
+  { id: "all", label: "All oils" },
   { id: "WOOD_PRESSED", label: "Wood Pressed" },
 ];
 
@@ -42,8 +42,17 @@ export default function ProductsCatalog({
 
   const [category, setCategory] = useState<"all" | OilCategory>(validCat);
   const [method, setMethod] = useState<"all" | PressingMethod>(validMethod);
+  const liveItems = usePublicCatalog();
+  const visibleProducts = PRODUCTS.filter((p) => !p.slug.startsWith("wood-pressed-")).map((product) => {
+    const live = liveItems.filter((item) => item.productSlug === product.slug);
+    if (!live.length) return product;
+    const variants = live.map((item) => ({ label: item.variantLabel, price: item.price, mrp: item.mrp, inStock: item.inStock, image: item.image }));
+    return { ...product, name: live[0].productName, tamilName: live[0].tamilName || product.tamilName, image: live[0].image || product.image, variants };
+  });
 
-  const filtered = PRODUCTS.filter((p) => {
+  // The same three oils were previously duplicated as a second Wood Pressed row.
+  // Show the supplied Viruppam pack photos once, under their Wood Pressed names.
+  const filtered = visibleProducts.filter((p) => {
     const matchCat = category === "all" || p.category === category;
     const matchMethod = method === "all" || p.method === method;
     return matchCat && matchMethod;
@@ -127,11 +136,11 @@ export default function ProductsCatalog({
                   href={`/products/${product.slug}`}
                   className="group flex h-full flex-col overflow-hidden rounded-[2rem] border border-charcoal/10 bg-white transition-all duration-400 hover:-translate-y-1.5 hover:border-mustard/70 hover:shadow-[0_28px_65px_-28px_rgba(35,75,53,0.24)]"
                 >
-                  <div className="relative aspect-[16/11] overflow-hidden bg-cream-200">
+                  <div className="relative aspect-[4/5] overflow-hidden bg-white sm:aspect-[3/4]">
                     <img
                       src={product.image}
                       alt={product.name}
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      className="h-full w-full object-contain p-3 transition-transform duration-700 group-hover:scale-[1.03]"
                     />
                     <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-cream/92 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-forest backdrop-blur-xs">
                       <Droplets
@@ -179,6 +188,7 @@ export default function ProductsCatalog({
                             {formatInr(v0.mrp)}
                           </span>
                         </div>
+                        <span className={`mt-1 block text-[10px] font-semibold ${v0.inStock ? "text-emerald-700" : "text-rose-700"}`}>{v0.inStock ? "In stock" : "Out of stock"}</span>
                       </div>
                       <span className="inline-flex items-center gap-1 rounded-full bg-forest-50 px-3.5 py-2 text-xs font-semibold text-forest transition group-hover:bg-forest group-hover:text-cream">
                         View <ArrowRight className="h-3.5 w-3.5" />

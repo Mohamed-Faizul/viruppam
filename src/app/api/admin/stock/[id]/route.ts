@@ -18,6 +18,14 @@ export async function PATCH(
     const updated = await updateStockItem(
       id,
       {
+        productName: body.productName !== undefined ? String(body.productName) : undefined,
+        tamilName: body.tamilName !== undefined ? String(body.tamilName) : undefined,
+        productSlug: body.productSlug !== undefined ? String(body.productSlug) : undefined,
+        category: body.category !== undefined ? body.category : undefined,
+        method: body.method !== undefined ? body.method : undefined,
+        variantLabel: body.variantLabel !== undefined ? String(body.variantLabel) : undefined,
+        litresPerUnit: body.litresPerUnit !== undefined ? Number(body.litresPerUnit) : undefined,
+        image: body.image !== undefined ? String(body.image) : undefined,
         price: body.price !== undefined ? Number(body.price) : undefined,
         mrp: body.mrp !== undefined ? Number(body.mrp) : undefined,
         stockQty:

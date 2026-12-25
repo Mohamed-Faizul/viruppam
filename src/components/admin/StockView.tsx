@@ -25,12 +25,21 @@ export default function StockView({ notify, onDataChanged }: StockViewProps) {
   const [logs, setLogs] = useState<StockLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [methodFilter, setMethodFilter] = useState<"ALL" | "COLD_PRESSED" | "WOOD_PRESSED">("ALL");
   const [catFilter, setCatFilter] = useState<"ALL" | "groundnut" | "sesame" | "coconut">("ALL");
+  const [brandFilter, setBrandFilter] = useState("ALL");
+  const [sizeFilter, setSizeFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState<"ALL" | "LOW" | "OUT" | "HEALTHY">("ALL");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [editing, setEditing] = useState<StockItem | null>(null);
   const [editForm, setEditForm] = useState({
+    productName: "",
+    tamilName: "",
+    productSlug: "",
+    category: "groundnut" as "groundnut" | "sesame" | "coconut",
+    method: "WOOD_PRESSED" as "COLD_PRESSED" | "WOOD_PRESSED",
+    variantLabel: "",
+    litresPerUnit: 1,
+    image: "",
     stockQty: 0,
     lowStockThreshold: 12,
     price: 0,
@@ -44,14 +53,16 @@ export default function StockView({ notify, onDataChanged }: StockViewProps) {
   const [showLogs, setShowLogs] = useState(false);
   const [newSku, setNewSku] = useState({
     sku: "",
-    productName: "Cold Pressed Groundnut Oil",
-    tamilName: "செக்கு கடலை எண்ணெய்",
+    productSlug: "",
+    image: "",
+    productName: "Viruppam Wood Pressed Groundnut Oil",
+    tamilName: "மரச்செக்கு கடலை எண்ணெய்",
     category: "groundnut" as "groundnut" | "sesame" | "coconut",
-    method: "COLD_PRESSED" as "COLD_PRESSED" | "WOOD_PRESSED",
-    variantLabel: "2 L",
-    litresPerUnit: 2,
-    price: 700,
-    mrp: 780,
+    method: "WOOD_PRESSED" as "COLD_PRESSED" | "WOOD_PRESSED",
+    variantLabel: "500 ml",
+    litresPerUnit: 0.5,
+    price: 210,
+    mrp: 235,
     stockQty: 20,
     lowStockThreshold: 10,
     batchCode: "VRP-26W49-GN",
@@ -78,11 +89,28 @@ export default function StockView({ notify, onDataChanged }: StockViewProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const brands = useMemo(() => {
+    const names = new Map<string, string>();
+    items.forEach((item) => {
+      const sku = item.sku.toUpperCase();
+      const key = sku.startsWith("KAV-") || sku.startsWith("KVG-") ? "kavigai" : sku.startsWith("NTR-") ? "natrinai" : sku.startsWith("VRP-") ? "viruppam" : "";
+      if (key) names.set(key, key.charAt(0).toUpperCase() + key.slice(1));
+    });
+    return ["kavigai", "natrinai", "viruppam"].filter((key) => names.has(key)).map((key) => [key, names.get(key)!] as [string, string]);
+  }, [items]);
+  const sizes = useMemo(() => [...new Set(items.map((item) => item.variantLabel))].sort((a, b) => {
+    const n = (v: string) => parseFloat(v) || 0;
+    return n(a) - n(b);
+  }), [items]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return items.filter((i) => {
-      if (methodFilter !== "ALL" && i.method !== methodFilter) return false;
       if (catFilter !== "ALL" && i.category !== catFilter) return false;
+      const sku = i.sku.toUpperCase();
+      const itemBrand = sku.startsWith("KAV-") || sku.startsWith("KVG-") ? "kavigai" : sku.startsWith("NTR-") ? "natrinai" : sku.startsWith("VRP-") ? "viruppam" : "";
+      if (brandFilter !== "ALL" && itemBrand !== brandFilter) return false;
+      if (sizeFilter !== "ALL" && i.variantLabel !== sizeFilter) return false;
       if (statusFilter === "OUT" && i.stockQty !== 0) return false;
       if (statusFilter === "LOW" && !(i.stockQty > 0 && i.stockQty <= i.lowStockThreshold)) return false;
       if (statusFilter === "HEALTHY" && i.stockQty <= i.lowStockThreshold) return false;
@@ -97,7 +125,7 @@ export default function StockView({ notify, onDataChanged }: StockViewProps) {
       }
       return true;
     });
-  }, [items, search, methodFilter, catFilter, statusFilter]);
+  }, [items, search, catFilter, brandFilter, sizeFilter, statusFilter]);
 
   const totals = useMemo(() => {
     return {
@@ -143,6 +171,14 @@ export default function StockView({ notify, onDataChanged }: StockViewProps) {
   const openEdit = (item: StockItem) => {
     setEditing(item);
     setEditForm({
+      productName: item.productName,
+      tamilName: item.tamilName,
+      productSlug: item.productSlug,
+      category: item.category,
+      method: item.method,
+      variantLabel: item.variantLabel,
+      litresPerUnit: item.litresPerUnit,
+      image: item.image,
       stockQty: item.stockQty,
       lowStockThreshold: item.lowStockThreshold,
       price: item.price,
@@ -290,13 +326,22 @@ export default function StockView({ notify, onDataChanged }: StockViewProps) {
             />
           </div>
           <select
-            value={methodFilter}
-            onChange={(e) => setMethodFilter(e.target.value as typeof methodFilter)}
+            value={brandFilter}
+            onChange={(e) => setBrandFilter(e.target.value)}
+            aria-label="Filter by brand"
             className="rounded-full border border-charcoal/14 bg-cream-100 px-3.5 py-2 text-xs font-medium text-charcoal focus:border-forest focus:outline-none"
           >
-            <option value="ALL">All Methods</option>
-            <option value="COLD_PRESSED">Cold Pressed</option>
-            <option value="WOOD_PRESSED">Wood Pressed</option>
+            <option value="ALL">All Brands</option>
+            {brands.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          </select>
+          <select
+            value={sizeFilter}
+            onChange={(e) => setSizeFilter(e.target.value)}
+            aria-label="Filter by pack size"
+            className="rounded-full border border-charcoal/14 bg-cream-100 px-3.5 py-2 text-xs font-medium text-charcoal focus:border-forest focus:outline-none"
+          >
+            <option value="ALL">All Sizes</option>
+            {sizes.map((size) => <option key={size} value={size}>{size}</option>)}
           </select>
           <select
             value={catFilter}
@@ -391,7 +436,7 @@ export default function StockView({ notify, onDataChanged }: StockViewProps) {
                           <img
                             src={item.image}
                             alt={item.productName}
-                            className="h-10 w-12 shrink-0 rounded-xl object-cover border border-charcoal/10"
+                            className="h-14 w-14 shrink-0 rounded-xl bg-white p-1 object-contain border border-charcoal/10"
                           />
                           <div className="min-w-0">
                             <div className="font-semibold text-charcoal">
@@ -541,6 +586,30 @@ export default function StockView({ notify, onDataChanged }: StockViewProps) {
               </button>
             </div>
             <form onSubmit={saveEdit} className="mt-5 grid gap-3.5 sm:grid-cols-2">
+              <label className="text-xs font-semibold text-charcoal-600 sm:col-span-2">Product Name
+                <input required value={editForm.productName} onChange={(e) => setEditForm({ ...editForm, productName: e.target.value })} className="mt-1 w-full rounded-xl border border-charcoal/15 bg-white px-3 py-2 text-sm text-charcoal" />
+              </label>
+              <label className="text-xs font-semibold text-charcoal-600">Tamil Name
+                <input value={editForm.tamilName} onChange={(e) => setEditForm({ ...editForm, tamilName: e.target.value })} className="mt-1 w-full rounded-xl border border-charcoal/15 bg-white px-3 py-2 text-sm text-charcoal" />
+              </label>
+              <label className="text-xs font-semibold text-charcoal-600">Product Slug
+                <input required value={editForm.productSlug} onChange={(e) => setEditForm({ ...editForm, productSlug: e.target.value })} className="mt-1 w-full rounded-xl border border-charcoal/15 bg-white px-3 py-2 text-sm text-charcoal" />
+              </label>
+              <label className="text-xs font-semibold text-charcoal-600">Brand / Category
+                <select value={editForm.category} onChange={(e) => setEditForm({ ...editForm, category: e.target.value as typeof editForm.category })} className="mt-1 w-full rounded-xl border border-charcoal/15 bg-white px-3 py-2 text-sm text-charcoal"><option value="groundnut">Groundnut</option><option value="sesame">Sesame</option><option value="coconut">Coconut</option></select>
+              </label>
+              <label className="text-xs font-semibold text-charcoal-600">Pressing Method
+                <select value={editForm.method} onChange={(e) => setEditForm({ ...editForm, method: e.target.value as typeof editForm.method })} className="mt-1 w-full rounded-xl border border-charcoal/15 bg-white px-3 py-2 text-sm text-charcoal"><option value="WOOD_PRESSED">Wood Pressed</option></select>
+              </label>
+              <label className="text-xs font-semibold text-charcoal-600">Pack Size
+                <input required value={editForm.variantLabel} onChange={(e) => setEditForm({ ...editForm, variantLabel: e.target.value })} className="mt-1 w-full rounded-xl border border-charcoal/15 bg-white px-3 py-2 text-sm text-charcoal" />
+              </label>
+              <label className="text-xs font-semibold text-charcoal-600">Litres per unit
+                <input type="number" min="0.01" step="0.01" required value={editForm.litresPerUnit} onChange={(e) => setEditForm({ ...editForm, litresPerUnit: Number(e.target.value) })} className="mt-1 w-full rounded-xl border border-charcoal/15 bg-white px-3 py-2 text-sm text-charcoal" />
+              </label>
+              <label className="text-xs font-semibold text-charcoal-600 sm:col-span-2">Pack Image Path
+                <input value={editForm.image} onChange={(e) => setEditForm({ ...editForm, image: e.target.value })} className="mt-1 w-full rounded-xl border border-charcoal/15 bg-white px-3 py-2 text-sm font-mono text-charcoal" />
+              </label>
               <label className="text-xs font-semibold text-charcoal-600">
                 Stock Quantity
                 <input
@@ -688,6 +757,14 @@ export default function StockView({ notify, onDataChanged }: StockViewProps) {
                   className="mt-1 w-full rounded-xl border border-charcoal/15 bg-white px-3 py-2 text-sm"
                 />
               </label>
+              <label className="text-xs font-semibold text-charcoal-600 sm:col-span-2">
+                Product Slug (links this pack to the storefront product)
+                <input value={newSku.productSlug} onChange={(e) => setNewSku({ ...newSku, productSlug: e.target.value })} className="mt-1 w-full rounded-xl border border-charcoal/15 bg-white px-3 py-2 text-sm font-mono" />
+              </label>
+              <label className="text-xs font-semibold text-charcoal-600 sm:col-span-2">
+                Storefront Image Path (leave blank to auto-select supplied pack photo)
+                <input value={newSku.image} onChange={(e) => setNewSku({ ...newSku, image: e.target.value })} className="mt-1 w-full rounded-xl border border-charcoal/15 bg-white px-3 py-2 text-sm font-mono" />
+              </label>
               <label className="text-xs font-semibold text-charcoal-600">
                 Oil Seed
                 <select
@@ -707,8 +784,7 @@ export default function StockView({ notify, onDataChanged }: StockViewProps) {
                   onChange={(e) => setNewSku({ ...newSku, method: e.target.value as typeof newSku.method })}
                   className="mt-1 w-full rounded-xl border border-charcoal/15 bg-white px-3 py-2 text-sm"
                 >
-                  <option value="COLD_PRESSED">Cold Pressed</option>
-                  <option value="WOOD_PRESSED">Wood Pressed</option>
+                        <option value="WOOD_PRESSED">Wood Pressed</option>
                 </select>
               </label>
               <label className="text-xs font-semibold text-charcoal-600">

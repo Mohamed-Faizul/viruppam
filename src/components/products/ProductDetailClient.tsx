@@ -20,6 +20,7 @@ import {
 } from "@/data/products";
 import { buildWhatsAppUrl, formatInr } from "@/data/site";
 import OilBottle3D from "@/components/animation/OilBottle3D";
+import { usePublicCatalog } from "@/lib/catalog-client";
 
 export default function ProductDetailClient({
   product,
@@ -30,16 +31,28 @@ export default function ProductDetailClient({
 }) {
   const [sizeIdx, setSizeIdx] = useState(0);
   const [qty, setQty] = useState(1);
-  const [viewMode, setViewMode] = useState<"bottle" | "photo">("bottle");
+  const [viewMode, setViewMode] = useState<"bottle" | "photo">(
+    product.variants.some((item) => item.image) ? "photo" : "bottle"
+  );
 
-  const variant = product.variants[sizeIdx] ?? product.variants[0];
+  const liveItems = usePublicCatalog();
+  const liveProductVariants = liveItems.filter((item) => item.productSlug === product.slug);
+  const liveProduct = liveProductVariants[0];
+  const displayName = liveProduct?.productName ?? product.name;
+  const displayTamilName = liveProduct?.tamilName || product.tamilName;
+  const variants = liveProductVariants.length
+    ? liveProductVariants.map((item) => ({ label: item.variantLabel, price: item.price, mrp: item.mrp, inStock: item.inStock, image: item.image }))
+    : product.variants;
+  const baseVariant = variants[sizeIdx] ?? variants[0];
+  const variant = baseVariant;
+  const selectedImage = variant.image ?? product.image;
   const savings = getSavingsPercent(variant.price, variant.mrp);
 
   const whatsappHref = buildWhatsAppUrl(
-    `Hello VIRUPPAM, I'd like to order ${qty} × ${product.name} (${variant.label}).`
+    `Hello VIRUPPAM, I'd like to order ${qty} × ${displayName} (${variant.label}).`
   );
   const enquiryHref = `/contact?type=ORDER&product=${encodeURIComponent(
-    product.name
+    displayName
   )}&qty=${encodeURIComponent(`${qty} × ${variant.label}`)}`;
 
   return (
@@ -101,9 +114,10 @@ export default function ProductDetailClient({
                   className="overflow-hidden rounded-3xl"
                 >
                   <img
-                    src={product.image}
-                    alt={product.name}
-                    className="aspect-[4/3] w-full object-cover"
+                    key={selectedImage}
+                    src={selectedImage}
+                    alt={`${displayName} — ${variant.label} pack front`}
+                    className="aspect-[4/3] w-full bg-white object-contain"
                   />
                 </motion.div>
               )}
@@ -125,10 +139,10 @@ export default function ProductDetailClient({
             </div>
 
             <h1 className="mt-4 font-serif text-4xl font-semibold leading-tight text-forest sm:text-5xl">
-              {product.name}
+              {displayName}
             </h1>
             <p className="mt-1.5 font-tamil text-base font-medium text-olive">
-              {product.tamilName}
+              {displayTamilName}
             </p>
             <p className="mt-2 font-serif text-lg italic text-mustard-600">
               {product.tagline}
@@ -154,6 +168,7 @@ export default function ProductDetailClient({
             <p className="mt-1 text-xs text-charcoal-400">
               Inclusive of all taxes
             </p>
+            <p className={`mt-1 text-xs font-semibold ${variant.inStock ? "text-emerald-700" : "text-rose-700"}`}>{variant.inStock ? "In stock" : "Out of stock"}</p>
 
             {/* Choose Size */}
             <div className="mt-7">
@@ -161,7 +176,7 @@ export default function ProductDetailClient({
                 Choose size
               </p>
               <div className="mt-3 flex flex-wrap gap-2.5">
-                {product.variants.map((v, i) => (
+                {variants.map((v, i) => (
                   <button
                     key={v.label}
                     type="button"

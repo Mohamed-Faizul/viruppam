@@ -115,7 +115,7 @@ export default function Footer() {
               Our Oils
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm">
-              {PRODUCTS.map((product) => (
+              {PRODUCTS.filter((product) => !product.slug.startsWith("wood-pressed-")).map((product) => (
                 <li key={product.slug}>
                   <Link
                     href={`/products/${product.slug}`}

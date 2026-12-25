@@ -6,6 +6,7 @@ export interface ProductVariant {
   price: number;
   mrp: number;
   inStock: boolean;
+  image?: string;
 }
 
 export interface OilProduct {
@@ -95,12 +96,12 @@ export const OIL_THEMES: Record<
 export const PRODUCTS: OilProduct[] = [
   {
     slug: "cold-pressed-groundnut-oil",
-    name: "Cold Pressed Groundnut Oil",
+    name: "Wood Pressed Groundnut Oil",
     shortName: "Groundnut Oil",
     tamilName: "செக்கு கடலை எண்ணெய்",
     category: "groundnut",
-    method: "COLD_PRESSED",
-    methodLabel: "Cold Pressed",
+    method: "WOOD_PRESSED",
+    methodLabel: "Wood Pressed",
     tagline: "Golden, nutty and full of character",
     shortDescription:
       "Slow-pressed from sun-dried groundnuts at low temperature, so the natural aroma and nutrients stay in the bottle.",
@@ -114,22 +115,54 @@ export const PRODUCTS: OilProduct[] = [
     ],
     bestFor: ["Deep frying", "Crisp dosas", "Everyday tadka", "Poriyal & sautéing"],
     shelfLife: "6 months from the date of packing",
-    image: "/images/oil-groundnut.webp",
+    image: "/images/viruppam-groundnut-1l-front.webp",
     accent: OIL_THEMES.groundnut,
     variants: [
-      { label: "500 ml", price: 190, mrp: 210, inStock: true },
-      { label: "1 L", price: 360, mrp: 400, inStock: true },
-      { label: "5 L", price: 1700, mrp: 1900, inStock: true },
+      {
+        label: "250 ml pouch",
+        price: 73,
+        mrp: 73,
+        inStock: true,
+        image: "/images/viruppam-groundnut-250ml-pouch-front.webp",
+      },
+      {
+        label: "500 ml",
+        price: 190,
+        mrp: 210,
+        inStock: true,
+        image: "/images/viruppam-groundnut-500ml-front.webp",
+      },
+      {
+        label: "1 L",
+        price: 360,
+        mrp: 400,
+        inStock: true,
+        image: "/images/viruppam-groundnut-1l-front.webp",
+      },
+      {
+        label: "5 L",
+        price: 1700,
+        mrp: 1900,
+        inStock: true,
+        image: "/images/viruppam-groundnut-5l-front.webp",
+      },
+      {
+        label: "15 kg",
+        price: 5146,
+        mrp: 5146,
+        inStock: true,
+        image: "/images/viruppam-groundnut-15kg-label.webp",
+      },
     ],
   },
   {
     slug: "cold-pressed-sesame-oil",
-    name: "Cold Pressed Sesame Oil",
+    name: "Wood Pressed Sesame Oil",
     shortName: "Sesame Oil",
     tamilName: "செக்கு நல்லெண்ணெய்",
     category: "sesame",
-    method: "COLD_PRESSED",
-    methodLabel: "Cold Pressed",
+    method: "WOOD_PRESSED",
+    methodLabel: "Wood Pressed",
     tagline: "The good oil — just as the name says",
     shortDescription:
       "Aromatic gingelly oil pressed slowly from cleaned, sun-dried sesame seeds, the way Tamil households have always made it.",
@@ -143,22 +176,54 @@ export const PRODUCTS: OilProduct[] = [
     ],
     bestFor: ["Kuzhambu & rasam", "Idli podi drizzle", "Pickles", "Saturday oil bath"],
     shelfLife: "9 months from the date of packing",
-    image: "/images/oil-sesame.webp",
+    image: "/images/viruppam-sesame-1l-front.webp",
     accent: OIL_THEMES.sesame,
     variants: [
-      { label: "500 ml", price: 240, mrp: 270, inStock: true },
-      { label: "1 L", price: 460, mrp: 520, inStock: true },
-      { label: "5 L", price: 2200, mrp: 2450, inStock: true },
+      {
+        label: "250 ml",
+        price: 135,
+        mrp: 135,
+        inStock: true,
+        image: "/images/viruppam-sesame-250ml-front.webp",
+      },
+      {
+        label: "500 ml",
+        price: 240,
+        mrp: 270,
+        inStock: true,
+        image: "/images/viruppam-sesame-500ml-front.webp",
+      },
+      {
+        label: "1 L",
+        price: 460,
+        mrp: 520,
+        inStock: true,
+        image: "/images/viruppam-sesame-1l-front.webp",
+      },
+      {
+        label: "5 L",
+        price: 2200,
+        mrp: 2450,
+        inStock: true,
+        image: "/images/viruppam-sesame-5l-front.webp",
+      },
+      {
+        label: "15 kg",
+        price: 7791,
+        mrp: 7791,
+        inStock: true,
+        image: "/images/viruppam-sesame-15kg-label.webp",
+      },
     ],
   },
   {
     slug: "cold-pressed-coconut-oil",
-    name: "Cold Pressed Coconut Oil",
+    name: "Wood Pressed Coconut Oil",
     shortName: "Coconut Oil",
     tamilName: "செக்கு தேங்காய் எண்ணெய்",
     category: "coconut",
-    method: "COLD_PRESSED",
-    methodLabel: "Cold Pressed",
+    method: "WOOD_PRESSED",
+    methodLabel: "Wood Pressed",
     tagline: "Fresh from the copra, pure in every drop",
     shortDescription:
       "Crystal-clear coconut oil pressed from sun-dried copra, with a fresh coconut fragrance for the kitchen and for care.",
@@ -172,12 +237,44 @@ export const PRODUCTS: OilProduct[] = [
     ],
     bestFor: ["Coastal cooking", "Avial & sweets", "Hair care", "Skin nourishment"],
     shelfLife: "12 months from the date of packing",
-    image: "/images/oil-coconut.webp",
+    image: "/images/viruppam-coconut-1l-front.webp",
     accent: OIL_THEMES.coconut,
     variants: [
-      { label: "500 ml", price: 230, mrp: 260, inStock: true },
-      { label: "1 L", price: 440, mrp: 490, inStock: true },
-      { label: "5 L", price: 2100, mrp: 2350, inStock: true },
+      {
+        label: "250 ml",
+        price: 168,
+        mrp: 168,
+        inStock: true,
+        image: "/images/viruppam-coconut-250ml-front.webp",
+      },
+      {
+        label: "500 ml",
+        price: 230,
+        mrp: 260,
+        inStock: true,
+        image: "/images/viruppam-coconut-500ml-front.webp",
+      },
+      {
+        label: "1 L",
+        price: 440,
+        mrp: 490,
+        inStock: true,
+        image: "/images/viruppam-coconut-1l-front.webp",
+      },
+      {
+        label: "5 L",
+        price: 2100,
+        mrp: 2350,
+        inStock: true,
+        image: "/images/viruppam-coconut-5l-front.webp",
+      },
+      {
+        label: "15 kg",
+        price: 9922,
+        mrp: 9922,
+        inStock: true,
+        image: "/images/viruppam-coconut-15kg-label.webp",
+      },
     ],
   },
   {
@@ -270,13 +367,19 @@ export function getProductBySlug(slug: string): OilProduct | undefined {
   return PRODUCTS.find((p) => p.slug === slug);
 }
 
+export function getPrimaryProductByCategory(category: OilCategory): OilProduct {
+  return PRODUCTS.find(
+    (p) => p.category === category && p.slug.startsWith("cold-pressed-")
+  ) ?? PRODUCTS[0];
+}
+
 export function getProductByCategoryAndMethod(
   category: OilCategory,
   method: PressingMethod
 ): OilProduct {
   return (
     PRODUCTS.find((p) => p.category === category && p.method === method) ??
-    PRODUCTS[0]
+    getPrimaryProductByCategory(category)
   );
 }
 

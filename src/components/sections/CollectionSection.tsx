@@ -1,13 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Droplets } from "lucide-react";
 import {
-  getProductByCategoryAndMethod,
+  getPrimaryProductByCategory,
   type OilCategory,
-  type PressingMethod,
 } from "@/data/products";
 import { formatInr } from "@/data/site";
 import { useDropAnchor } from "@/components/animation/DropAnchorContext";
@@ -16,12 +15,9 @@ import { ScrollReveal, SplitWords } from "@/components/animation/ScrollReveal";
 const CATEGORIES: OilCategory[] = ["coconut", "groundnut", "sesame"];
 
 export default function CollectionSection() {
-  const [method, setMethod] = useState<PressingMethod>("COLD_PRESSED");
   const { hoveredCollectionIndex, setHoveredCollectionIndex } = useDropAnchor();
 
-  const cards = CATEGORIES.map((cat) =>
-    getProductByCategoryAndMethod(cat, method)
-  );
+  const cards = CATEGORIES.map((cat) => getPrimaryProductByCategory(cat));
 
   return (
     <section
@@ -44,58 +40,18 @@ export default function CollectionSection() {
             />
             <ScrollReveal delay={0.1}>
               <p className="mt-3 text-base text-charcoal-600">
-                Hover any oil to call the golden drop above its bottle, or
-                switch between Cold Pressed and traditional Wood Pressed.
+                Explore our three traditional Wood Pressed oils, made from groundnut, sesame, and coconut.
               </p>
             </ScrollReveal>
           </div>
 
-          {/* Method Toggle Pill + All products link */}
-          <ScrollReveal
-            delay={0.15}
-            className="flex flex-wrap items-center gap-4"
-          >
-            <div
-              role="group"
-              aria-label="Filter pressing method"
-              className="inline-flex rounded-full border border-forest/15 bg-cream-100 p-1 shadow-xs"
-            >
-              {(
-                [
-                  { id: "COLD_PRESSED", label: "Cold Pressed" },
-                  { id: "WOOD_PRESSED", label: "Wood Pressed" },
-                ] as const
-              ).map((tab) => {
-                const active = method === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setMethod(tab.id)}
-                    className={`relative rounded-full px-4 py-2 text-xs font-semibold transition sm:text-sm ${
-                      active
-                        ? "text-cream"
-                        : "text-charcoal-600 hover:text-forest"
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="collection-method-pill"
-                        transition={{ type: "spring", stiffness: 360, damping: 30 }}
-                        className="absolute inset-0 rounded-full bg-forest"
-                      />
-                    )}
-                    <span className="relative z-10">{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-
+          {/* All products link */}
+          <ScrollReveal delay={0.15}>
             <Link
               href="/products"
               className="inline-flex items-center gap-1.5 text-sm font-medium text-forest underline-offset-4 hover:text-mustard-600 hover:underline"
             >
-              All 6 oils <ArrowRight className="h-4 w-4" />
+              Explore all 3 oils <ArrowRight className="h-4 w-4" />
             </Link>
           </ScrollReveal>
         </div>
@@ -161,11 +117,11 @@ export default function CollectionSection() {
                   className="flex h-full flex-col overflow-hidden rounded-[2rem] border border-charcoal/10 bg-cream-100 transition-all duration-500 hover:-translate-y-2 hover:border-mustard/70 hover:shadow-[0_32px_70px_-30px_rgba(35,75,53,0.26)]"
                 >
                   {/* Editorial Studio Photograph */}
-                  <div className="relative aspect-[16/11] overflow-hidden bg-cream-200">
+                  <div className="relative aspect-[4/5] overflow-hidden bg-white sm:aspect-[3/4]">
                     <img
                       src={product.image}
                       alt={product.name}
-                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                      className="h-full w-full object-contain p-3 transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-forest-900/35 via-transparent to-transparent opacity-60 transition-opacity group-hover:opacity-40" />
 

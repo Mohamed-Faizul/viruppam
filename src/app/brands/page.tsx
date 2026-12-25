@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ExternalLink, Sparkles } from "lucide-react";
 import { OUR_BRANDS, SITE } from "@/data/site";
+import KavigaiPacks from "@/components/brands/KavigaiPacks";
+import NatrinaiPacks from "@/components/brands/NatrinaiPacks";
 
 export const metadata: Metadata = {
   title: "Our Brands",
@@ -25,9 +27,7 @@ export default function BrandsPage() {
             Brands
           </h1>
           <p className="mt-4 text-base leading-relaxed text-charcoal-600">
-            Three signature edible oil brands pressed with care at our Vaigai Dam
-            mill in Theni — bringing authentic cold-pressed and wood-pressed
-            purity to every kitchen.
+            Explore the three oil brands from MEIMAI OILS.
           </p>
         </div>
 
@@ -38,8 +38,13 @@ export default function BrandsPage() {
               key={brand.slug}
               className="group relative z-0 flex flex-col overflow-hidden rounded-[28px] border border-charcoal/10 bg-cream-100 shadow-[0_20px_50px_-30px_rgba(35,75,53,0.22)] transition duration-300 hover:z-10 hover:-translate-y-1.5 hover:border-mustard hover:shadow-[0_28px_60px_-28px_rgba(35,75,53,0.3)]"
             >
+              <Link
+                href={brand.catalogHref}
+                aria-label={`Open ${brand.name}`}
+                className="absolute inset-0 z-[5] rounded-[28px]"
+              />
               {/* Clean White Studio Packshot Frame */}
-              <div className="relative z-10 flex shrink-0 flex-col overflow-hidden rounded-t-[27px] border-b border-charcoal/8 bg-white isolate">
+              <div className="pointer-events-none relative z-10 flex shrink-0 flex-col overflow-hidden rounded-t-[27px] border-b border-charcoal/8 bg-white isolate">
                 <div className="flex flex-wrap items-center justify-between gap-2 bg-white px-4 pt-4 pb-1">
                   <span className="rounded-full bg-forest px-3 py-1 font-serif text-xs font-semibold text-mustard-300 shadow-xs">
                     {brand.number}
@@ -49,21 +54,25 @@ export default function BrandsPage() {
                   </span>
                 </div>
                 <div className="flex h-64 w-full items-center justify-center overflow-hidden bg-white px-6 pt-3 pb-5 sm:h-72">
-                  <img
-                    src={brand.image}
-                    alt={brand.name}
-                    className="h-[84%] w-[84%] origin-center object-contain transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.08]"
-                  />
+                  <Link href={brand.catalogHref} aria-label={`Explore ${brand.name}`} className="flex h-full w-full items-center justify-center">
+                    <img
+                      src={brand.image}
+                      alt={brand.name}
+                      className="h-[84%] w-[84%] origin-center object-contain transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.08]"
+                    />
+                  </Link>
                 </div>
               </div>
 
               {/* Brand Name & Actions */}
-              <div className="relative z-0 flex flex-1 flex-col rounded-b-[27px] bg-cream-100 p-6">
+              <div className="pointer-events-none relative z-10 flex flex-1 flex-col rounded-b-[27px] bg-cream-100 p-6">
                 <p className="font-tamil text-xs font-semibold text-olive">
                   {brand.tamilName}
                 </p>
                 <h2 className="mt-1.5 font-serif text-2xl font-semibold text-forest">
-                  {brand.name}
+                  <Link href={brand.catalogHref} className="transition hover:text-mustard-700">
+                    {brand.name}
+                  </Link>
                 </h2>
                 <p className="mt-2.5 mb-6 text-sm leading-relaxed text-charcoal-600">
                   {brand.tagline}
@@ -74,16 +83,16 @@ export default function BrandsPage() {
                     href={brand.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-primary !px-4 !py-2.5 !text-xs flex-1"
+                    className="btn-primary pointer-events-auto relative z-20 !px-4 !py-2.5 !text-xs flex-1"
                   >
                     Visit Brand Page
                     <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                   <Link
                     href={brand.catalogHref}
-                    className="btn-outline !px-4 !py-2.5 !text-xs"
+                    className="btn-outline pointer-events-auto relative z-20 !px-4 !py-2.5 !text-xs"
                   >
-                    Explore Oils
+                    {brand.slug === "kavigai" ? "View All Kavigai Packs" : "Explore Oils"}
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
@@ -91,7 +100,13 @@ export default function BrandsPage() {
             </article>
           ))}
         </div>
+      </div>
 
+      {/* Product spotlights follow the brand cards; Natrinai is the second section. */}
+      <NatrinaiPacks />
+      <KavigaiPacks />
+
+      <div className="container-x relative z-10">
         {/* Bottom CTA back to full oils catalog */}
         <div className="mt-14 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-forest/12 bg-forest-900 px-7 py-6 text-cream">
           <div>

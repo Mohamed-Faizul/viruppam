@@ -32,9 +32,9 @@ export const OUR_BRANDS = [
     tamilName: "கவிகை மரச்செக்கு எண்ணெய்",
     badge: "Since 1999 · Wood Pressed",
     tagline: "Traditional vagai-wood mara chekku oils crafted at cool temperature.",
-    image: "/images/brand-kavigai.webp",
+    image: "/images/kavigai-groundnut-1l-front.webp",
     url: "https://www.meimaioils.com/kavigai.html",
-    catalogHref: "/products?method=WOOD_PRESSED",
+    catalogHref: "/brands#kavigai-packs",
   },
   {
     number: "02",
@@ -45,7 +45,7 @@ export const OUR_BRANDS = [
     tagline: "Unrefined everyday groundnut, sesame & coconut chekku oils from Theni.",
     image: "/images/brand-viruppam.webp",
     url: "https://www.meimaioils.com/viruppam.html",
-    catalogHref: "/products?method=COLD_PRESSED",
+    catalogHref: "/products?method=WOOD_PRESSED",
   },
   {
     number: "03",
@@ -55,8 +55,8 @@ export const OUR_BRANDS = [
     badge: "Pure Traditional Oil",
     tagline: "Heritage Tamil kitchen oils pressed from hand-sorted, sun-dried seeds.",
     image: "/images/brand-natrinai.webp",
-    url: "https://www.meimaioils.com/viruppam.html",
-    catalogHref: "/products",
+    url: "https://www.meimaioils.com/natrinai.html",
+    catalogHref: "/brands#natrinai-packs",
   },
 ] as const;
 

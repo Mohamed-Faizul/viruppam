@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import fs from "fs";
 import path from "path";
-import type { RowDataPacket } from "mysql2/promise";
+import type { Pool, RowDataPacket } from "mysql2/promise";
 import {
   getDbMode,
   getTiDBPool,
@@ -35,8 +35,28 @@ import type {
   StockLog,
 } from "./admin-types";
 import { SITE } from "@/data/site";
+import { PRODUCTS } from "@/data/products";
 
 const LOCAL_DB_PATH = path.join(process.cwd(), "data", "local-db.json");
+
+function canonicalViruppamImage(category: StockItem["category"], variantLabel: string): string {
+  const product = PRODUCTS.find((p) => p.category === category && !p.slug.startsWith("wood-pressed-"));
+  return product?.variants.find((variant) => variant.label === variantLabel)?.image || product?.image || `/images/viruppam-${category}-1l-front.webp`;
+}
+
+function normalizeLegacyViruppamItem(item: StockItem, knownSkus: Set<string>) {
+  if (!item.productSlug.startsWith("cold-pressed-") || !item.productName.startsWith("Cold Pressed ")) return false;
+  const targetSku = item.sku.replace(/^VRP-CP-/, "VRP-WP-");
+  if (targetSku !== item.sku && !knownSkus.has(targetSku)) {
+    knownSkus.delete(item.sku);
+    item.sku = targetSku;
+    knownSkus.add(targetSku);
+  }
+  item.productName = item.productName.replace(/^Cold Pressed /, "Wood Pressed ");
+  item.method = "WOOD_PRESSED";
+  item.image = canonicalViruppamImage(item.category, item.variantLabel);
+  return true;
+}
 
 function makeId(prefix: string): string {
   return `${prefix}-${crypto.randomUUID().slice(0, 12)}`;
@@ -114,6 +134,67 @@ function writeLocalDb(db: LocalDbShape): void {
   const tmp = `${LOCAL_DB_PATH}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(db, null, 2), "utf8");
   fs.renameSync(tmp, LOCAL_DB_PATH);
+}
+
+async function syncCatalogStock(pool: Pool): Promise<void> {
+  // Migrate the old Viruppam cold-pressed labels/placeholder photos in-place, preserving current prices, MRP, quantity, and history.
+  const [natrinaiRows] = await pool.query<RowDataPacket[]>(
+    "SELECT id, sku, category, variant_label FROM stock_items WHERE product_slug LIKE 'natrinai-%' AND (method = 'COLD_PRESSED' OR image LIKE '/images/oil-%' OR sku LIKE 'NTR-CP-%')"
+  );
+  for (const row of natrinaiRows) {
+    const category = String(row.category) as StockItem["category"];
+    const label = String(row.variant_label);
+    const oldSku = String(row.sku);
+    const targetSku = oldSku.replace(/^NTR-CP-/, "NTR-WP-");
+    let safeSku = oldSku;
+    if (targetSku !== oldSku) {
+      const [targetRows] = await pool.query<RowDataPacket[]>("SELECT id FROM stock_items WHERE sku = ? LIMIT 1", [targetSku]);
+      if (!targetRows.length) safeSku = targetSku;
+    }
+    const image = category === "groundnut"
+      ? label === "1 L" ? "/images/brand-natrinai.webp" : "/images/natrinai-groundnut-500ml-front.webp"
+      : `/images/natrinai-${category}-${label === "1 L" ? "1l" : "500ml"}-front.webp`;
+    await pool.query("UPDATE stock_items SET sku = ?, method = 'WOOD_PRESSED', image = ? WHERE id = ?", [safeSku, image, String(row.id)]);
+  }
+
+  const [legacyViruppamRows] = await pool.query<RowDataPacket[]>(
+    "SELECT id, sku, product_name, product_slug, category, variant_label FROM stock_items WHERE product_slug LIKE 'cold-pressed-%' AND product_name LIKE 'Cold Pressed %'"
+  );
+  for (const row of legacyViruppamRows) {
+    const oldSku = String(row.sku);
+    const targetSku = oldSku.replace(/^VRP-CP-/, "VRP-WP-");
+    let safeSku = oldSku;
+    if (targetSku !== oldSku) {
+      const [targetRows] = await pool.query<RowDataPacket[]>("SELECT id FROM stock_items WHERE sku = ? LIMIT 1", [targetSku]);
+      if (!targetRows.length) safeSku = targetSku;
+    }
+    const image = canonicalViruppamImage(String(row.category) as StockItem["category"], String(row.variant_label));
+    await pool.query(
+      "UPDATE stock_items SET sku = ?, product_name = ?, method = 'WOOD_PRESSED', image = ? WHERE id = ?",
+      [safeSku, String(row.product_name).replace(/^Cold Pressed /, "Wood Pressed "), image, String(row.id)]
+    );
+  }
+
+  // Insert newly introduced catalog SKUs without replacing prices, quantities, or any admin edits already stored in TiDB.
+  const catalogSeed = buildSeedData().stockItems;
+  for (const s of catalogSeed) {
+    await pool.query(
+      `INSERT IGNORE INTO stock_items
+       (id, sku, product_slug, product_name, tamil_name, category, method, variant_label,
+        litres_per_unit, price, mrp, stock_qty, low_stock_threshold, batch_code, packed_date, is_active, image)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [s.id, s.sku, s.productSlug, s.productName, s.tamilName, s.category, s.method, s.variantLabel,
+       s.litresPerUnit, s.price, s.mrp, s.stockQty, s.lowStockThreshold, s.batchCode,
+       s.packedDate || null, s.isActive ? 1 : 0, s.image]
+    );
+    if (s.image.startsWith("/images/viruppam-")) {
+      await pool.query(
+        "UPDATE stock_items SET image = ? WHERE sku = ? AND image IN ('/images/oil-groundnut.webp', '/images/oil-sesame.webp', '/images/oil-coconut.webp')",
+        [s.image, s.sku]
+      );
+    }
+  }
+
 }
 
 // ============================================================================
@@ -716,12 +797,47 @@ export async function listStockItems(): Promise<StockItem[]> {
   if (isTiDBConfigured()) {
     await ensureTiDBReady();
     const pool = getTiDBPool();
+    await syncCatalogStock(pool);
     const [rows] = await pool.query<RowDataPacket[]>(
       "SELECT * FROM stock_items ORDER BY method ASC, category ASC, litres_per_unit ASC"
     );
     return rows.map(mapStockRow);
   }
-  return readLocalDb().stockItems;
+  const db = readLocalDb();
+  let added = false;
+  const knownSkus = new Set(db.stockItems.map((item) => item.sku.toUpperCase()));
+  const seedItems = buildSeedData().stockItems;
+  for (const item of db.stockItems) {
+    if (normalizeLegacyViruppamItem(item, knownSkus)) added = true;
+    if (item.productSlug.startsWith("natrinai-")) {
+      const targetSku = item.sku.replace(/^NTR-CP-/, "NTR-WP-");
+      if (targetSku !== item.sku && !knownSkus.has(targetSku)) {
+        knownSkus.delete(item.sku.toUpperCase());
+        item.sku = targetSku;
+        knownSkus.add(targetSku.toUpperCase());
+        added = true;
+      }
+      const seed = seedItems.find((candidate) => candidate.sku === item.sku);
+      if (seed && (item.method !== "WOOD_PRESSED" || item.image.startsWith("/images/oil-"))) {
+        item.method = "WOOD_PRESSED";
+        item.image = seed.image;
+        added = true;
+      }
+    }
+  }
+  for (const seeded of seedItems) {
+    const existing = db.stockItems.find((item) => item.sku.toUpperCase() === seeded.sku.toUpperCase());
+    if (!existing) {
+      db.stockItems.push(seeded);
+      added = true;
+    } else if (existing.image.startsWith("/images/oil-") && seeded.image.startsWith("/images/viruppam-")) {
+      existing.image = seeded.image;
+      existing.updatedAt = new Date().toISOString();
+      added = true;
+    }
+  }
+  if (added) writeLocalDb(db);
+  return db.stockItems;
 }
 
 export async function listStockLogs(limit = 40): Promise<StockLog[]> {
@@ -823,6 +939,14 @@ export async function createStockItem(
 export async function updateStockItem(
   id: string,
   patch: {
+    productName?: string;
+    tamilName?: string;
+    productSlug?: string;
+    category?: StockItem["category"];
+    method?: StockItem["method"];
+    variantLabel?: string;
+    litresPerUnit?: number;
+    image?: string;
     price?: number;
     mrp?: number;
     stockQty?: number;
@@ -862,12 +986,20 @@ export async function updateStockItem(
     const nextBatch = patch.batchCode !== undefined ? patch.batchCode.trim() : prev.batchCode;
     const nextPacked = patch.packedDate !== undefined ? patch.packedDate : prev.packedDate;
     const nextActive = patch.isActive !== undefined ? patch.isActive : prev.isActive;
+    const nextName = patch.productName?.trim() || prev.productName;
+    const nextTamil = patch.tamilName?.trim() ?? prev.tamilName;
+    const nextSlug = patch.productSlug?.trim() || prev.productSlug;
+    const nextCategory = patch.category ?? prev.category;
+    const nextMethod = patch.method ?? prev.method;
+    const nextLabel = patch.variantLabel?.trim() || prev.variantLabel;
+    const nextLitres = patch.litresPerUnit !== undefined ? Math.max(0.01, patch.litresPerUnit) : prev.litresPerUnit;
+    const nextImage = patch.image?.trim() || prev.image;
 
     await pool.query(
       `UPDATE stock_items
-       SET price = ?, mrp = ?, stock_qty = ?, low_stock_threshold = ?, batch_code = ?, packed_date = ?, is_active = ?
+       SET product_name = ?, tamil_name = ?, product_slug = ?, category = ?, method = ?, variant_label = ?, litres_per_unit = ?, image = ?, price = ?, mrp = ?, stock_qty = ?, low_stock_threshold = ?, batch_code = ?, packed_date = ?, is_active = ?
        WHERE id = ?`,
-      [nextPrice, nextMrp, nextQty, nextThreshold, nextBatch, nextPacked || null, nextActive ? 1 : 0, id]
+      [nextName, nextTamil, nextSlug, nextCategory, nextMethod, nextLabel, nextLitres, nextImage, nextPrice, nextMrp, nextQty, nextThreshold, nextBatch, nextPacked || null, nextActive ? 1 : 0, id]
     );
 
     const diff = nextQty - prev.stockQty;
@@ -906,6 +1038,14 @@ export async function updateStockItem(
   } else if (patch.stockQty !== undefined) {
     item.stockQty = Math.max(0, Math.trunc(patch.stockQty));
   }
+  if (patch.productName !== undefined) item.productName = patch.productName.trim();
+  if (patch.tamilName !== undefined) item.tamilName = patch.tamilName.trim();
+  if (patch.productSlug !== undefined) item.productSlug = patch.productSlug.trim();
+  if (patch.category !== undefined) item.category = patch.category;
+  if (patch.method !== undefined) item.method = patch.method;
+  if (patch.variantLabel !== undefined) item.variantLabel = patch.variantLabel.trim();
+  if (patch.litresPerUnit !== undefined) item.litresPerUnit = Math.max(0.01, patch.litresPerUnit);
+  if (patch.image !== undefined) item.image = patch.image.trim();
   if (patch.price !== undefined) item.price = Math.max(1, Math.trunc(patch.price));
   if (patch.mrp !== undefined) item.mrp = Math.max(item.price, Math.trunc(patch.mrp));
   if (patch.lowStockThreshold !== undefined) item.lowStockThreshold = Math.max(0, Math.trunc(patch.lowStockThreshold));
