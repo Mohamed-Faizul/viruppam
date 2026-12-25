@@ -130,9 +130,9 @@ export default function Navbar() {
             <img
               src="/images/meimai-logo.png"
               alt="MEIMAI OILS — Aroma of Tradition"
-              width={186}
-              height={98}
-              className="h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03] sm:h-[54px]"
+              width={320}
+              height={66}
+              className="h-auto w-[220px] max-w-[28vw] object-contain transition-transform duration-300 group-hover:scale-[1.03] sm:w-[280px]"
             />
           </Link>
 
