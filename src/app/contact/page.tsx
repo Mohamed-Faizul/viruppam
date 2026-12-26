@@ -46,7 +46,7 @@ export default async function ContactPage({
           >
             <Phone className="h-5 w-5 text-mustard-600" />
             <p className="mt-3 text-xs font-semibold uppercase tracking-[0.16em] text-charcoal-400">
-              Call us
+              Customer Care
             </p>
             <p className="mt-1 font-serif text-lg font-semibold text-forest">
               {SITE.phone}
@@ -105,7 +105,7 @@ export default async function ContactPage({
             <div className="rounded-3xl border border-charcoal/10 bg-white/85 p-6">
               <div className="flex items-center gap-2 text-forest">
                 <MapPin className="h-4 w-4 text-mustard-600" />
-                <h3 className="font-serif text-lg font-semibold">Office</h3>
+                <h3 className="font-serif text-lg font-semibold">Admin Office</h3>
               </div>
               <p className="mt-2 text-sm leading-relaxed text-charcoal-600">
                 {SITE.officeAddress}
@@ -115,11 +115,12 @@ export default async function ContactPage({
               <div className="flex items-center gap-2 text-forest">
                 <MapPin className="h-4 w-4 text-olive" />
                 <h3 className="font-serif text-lg font-semibold">
-                  Pressing unit
+                  Manufactured & Marketed By
                 </h3>
               </div>
               <p className="mt-2 text-sm leading-relaxed text-charcoal-600">
                 {SITE.millAddress}
+                <br />Contact: <a href={`tel:${SITE.manufacturerPhone}`} className="text-forest hover:underline">{SITE.manufacturerPhone}</a>
               </p>
             </div>
           </div>

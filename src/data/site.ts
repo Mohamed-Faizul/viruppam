@@ -10,16 +10,17 @@ export const SITE = {
     "MEIMAI OILS — Unrefined cold-pressed and wood-pressed groundnut, sesame and coconut oils, slowly pressed from sun-dried seeds in Theni, Tamil Nadu.",
   footerBio:
     "VIRUPPAM makes unrefined groundnut, sesame and coconut oils in Theni, Tamil Nadu — sun-dried seeds, slow chekku pressing and natural filtering. Nothing added, nothing taken away.",
-  phone: "+91 76397 81546",
-  phoneHref: "tel:+917639781546",
-  whatsappNumber: "917639781546",
-  email: "ksoilmill2018@gmail.com",
-  emailHref: "mailto:ksoilmill2018@gmail.com",
+  phone: "9042246935",
+  phoneHref: "tel:9042246935",
+  whatsappNumber: "919042246935",
+  email: "customercare@meimaioils.com",
+  emailHref: "mailto:customercare@meimaioils.com",
   hours: "Mon – Sat, 9:00 AM – 7:00 PM",
   officeAddress:
     "15/4/12A/3, SAR Complex, 1st Floor, Boothipuram Road, Theni – 625531, Tamil Nadu, India",
   millAddress:
-    "No. 487, Muthalakkampatti, Vaigai Dam, Periyakulam, Theni District, Tamil Nadu",
+    "No. 487, Muthalakkampatti, Near Vaigai Dam, Varadharaj Nagar PO, Periyakulam Taluk, Theni District – 625562, Tamil Nadu, India",
+  manufacturerPhone: "9446420652",
   copyright: `© ${new Date().getFullYear()} MEIMAI OILS. All rights reserved.`,
   madeIn: "Made with care in Theni, Tamil Nadu",
 } as const;
@@ -55,7 +56,7 @@ export const OUR_BRANDS = [
     badge: "Pure Traditional Oil",
     tagline: "Heritage Tamil kitchen oils pressed from hand-sorted, sun-dried seeds.",
     image: "/images/brand-natrinai.webp",
-    url: "https://www.meimaioils.com/natrinai.html",
+    url: "https://www.meimaioils.com/viruppam.html",
     catalogHref: "/brands#natrinai-packs",
   },
 ] as const;

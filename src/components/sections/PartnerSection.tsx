@@ -111,7 +111,7 @@ export default function PartnerSection() {
                   href={SITE.phoneHref}
                   className="font-semibold text-forest hover:text-mustard-600"
                 >
-                  {SITE.phone}
+                  Customer Care: {SITE.phone}
                 </a>
                 <span className="text-charcoal-400">· {SITE.hours}</span>
               </div>

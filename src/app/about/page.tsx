@@ -142,7 +142,7 @@ export default function AboutPage() {
               <div className="flex items-center gap-2 text-mustard-300">
                 <MapPin className="h-5 w-5" />
                 <h3 className="font-serif text-xl font-semibold text-cream">
-                  Pressing unit
+                  Manufactured & Marketed By
                 </h3>
               </div>
               <p className="mt-3 text-sm leading-relaxed text-cream/80">
@@ -153,7 +153,7 @@ export default function AboutPage() {
               <div className="flex items-center gap-2 text-mustard-300">
                 <MapPin className="h-5 w-5" />
                 <h3 className="font-serif text-xl font-semibold text-cream">
-                  Office
+                  Admin Office
                 </h3>
               </div>
               <p className="mt-3 text-sm leading-relaxed text-cream/80">

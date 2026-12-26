@@ -138,7 +138,7 @@ export default function Footer() {
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-mustard" />
                 <div>
                   <span className="block text-[10px] font-semibold uppercase tracking-widest text-cream/50">
-                    Office
+                    Admin Office
                   </span>
                   {SITE.officeAddress}
                 </div>
@@ -147,9 +147,10 @@ export default function Footer() {
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-olive-100/70" />
                 <div>
                   <span className="block text-[10px] font-semibold uppercase tracking-widest text-cream/50">
-                    Pressing Unit
+                    Manufactured & Marketed By
                   </span>
                   {SITE.millAddress}
+                  <br />Contact: <a href={`tel:${SITE.manufacturerPhone}`} className="hover:text-mustard-300">{SITE.manufacturerPhone}</a>
                 </div>
               </li>
               <li>
@@ -158,7 +159,7 @@ export default function Footer() {
                   className="flex items-center gap-2.5 transition hover:text-mustard-300"
                 >
                   <Phone className="h-4 w-4 shrink-0 text-mustard" />
-                  {SITE.phone}
+                  Customer Care: {SITE.phone}
                 </a>
               </li>
               <li>

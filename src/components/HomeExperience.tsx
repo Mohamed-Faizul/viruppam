@@ -30,11 +30,11 @@ export default function HomeExperience() {
       {/* 2. Our Story — Drop swoops left & morphs color across Coconut, Groundnut, Sesame & Chekku */}
       <StorySection />
 
-      {/* 3. The Collection — Drop glides above the 3 oil cards & follows your hover */}
-      <CollectionSection />
-
-      {/* 4. House brands — animated entry for the three labels, featuring Kavigai packs */}
+      {/* 3. House brands — animated entry for the three labels, featuring Kavigai packs */}
       <HomeBrandsSection />
+
+      {/* 4. The Collection — Drop glides above the 3 oil cards & follows your hover */}
+      <CollectionSection />
 
       {/* 5. Viruppam product spotlight — directly below Our Trusted Brands and before the five process stages */}
       <SpotlightSection />
